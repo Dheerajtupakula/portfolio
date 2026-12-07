@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 import { profile } from "@/lib/data";
@@ -7,6 +7,7 @@ import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
 export default function Contact() {
+  const openedAt = useRef(Date.now());
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
 
   async function onSubmit(ev: FormEvent<HTMLFormElement>) {
@@ -23,7 +24,7 @@ export default function Contact() {
           name,
           email: String(f.get("email") ?? ""),
           message: String(f.get("message") ?? ""),
-          website: String(f.get("website") ?? ""),
+          elapsed: Date.now() - openedAt.current,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -71,7 +72,6 @@ export default function Contact() {
 
             <Reveal delay={0.1}>
               <form onSubmit={onSubmit} className="space-y-5" aria-label="Contact form">
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div>
                   <label htmlFor="name" className="text-sm font-medium">Name</label>
                   <input id="name" name="name" required autoComplete="name" placeholder="Your name" className={field} />
