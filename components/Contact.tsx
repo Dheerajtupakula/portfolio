@@ -13,25 +13,21 @@ export default function Contact() {
     ev.preventDefault();
     const form = ev.currentTarget;
     const f = new FormData(form);
-    if (f.get("_honey")) return; // spam trap
     const name = String(f.get("name") ?? "");
     setStatus("sending");
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+      const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
           email: String(f.get("email") ?? ""),
           message: String(f.get("message") ?? ""),
-          _subject: `Portfolio enquiry from ${name}`,
-          _replyto: String(f.get("email") ?? ""),
-          _template: "table",
-          _captcha: "false",
+          website: String(f.get("website") ?? ""),
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === "false" || data.success === false) throw new Error("failed");
+      if (!res.ok || !data.ok) throw new Error("failed");
       setStatus("success");
       form.reset();
     } catch {
@@ -75,7 +71,7 @@ export default function Contact() {
 
             <Reveal delay={0.1}>
               <form onSubmit={onSubmit} className="space-y-5" aria-label="Contact form">
-                <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div>
                   <label htmlFor="name" className="text-sm font-medium">Name</label>
                   <input id="name" name="name" required autoComplete="name" placeholder="Your name" className={field} />
