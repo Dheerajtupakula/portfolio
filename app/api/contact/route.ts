@@ -12,25 +12,44 @@ function limited(ip: string) {
 }
 
 export async function POST(req: Request) {
-  const url = process.env.GOOGLE_SCRIPT_URL;
-  const secret = process.env.GOOGLE_SCRIPT_SECRET;
+  const url = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
+  const secret = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_SECRET;
   if (!url || !secret) {
-    console.error("Contact form: GOOGLE_SCRIPT_URL or GOOGLE_SCRIPT_SECRET is not set");
-    return NextResponse.json({ ok: false, error: "not_configured" }, { status: 500 });
+    console.error(
+      "Contact form: NEXT_PUBLIC_GOOGLE_SCRIPT_URL or NEXT_PUBLIC_GOOGLE_SCRIPT_SECRET is not set",
+    );
+    return NextResponse.json(
+      { ok: false, error: "not_configured" },
+      { status: 500 },
+    );
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (limited(ip)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (limited(ip))
+    return NextResponse.json(
+      { ok: false, error: "rate_limited" },
+      { status: 429 },
+    );
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return NextResponse.json({ ok: false }, { status: 400 }); }
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
 
   if (body.website) return NextResponse.json({ ok: true }); // honeypot: pretend success
 
   const name = String(body.name ?? "").trim();
   const email = String(body.email ?? "").trim();
   const message = String(body.message ?? "").trim();
-  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length > 5000) {
+  if (
+    !name ||
+    !message ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    message.length > 5000
+  ) {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
   }
 
@@ -43,7 +62,11 @@ export async function POST(req: Request) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
-      console.error("Contact form: Google script rejected the request", res.status, data);
+      console.error(
+        "Contact form: Google script rejected the request",
+        res.status,
+        data,
+      );
       return NextResponse.json({ ok: false }, { status: 502 });
     }
     return NextResponse.json({ ok: true });
