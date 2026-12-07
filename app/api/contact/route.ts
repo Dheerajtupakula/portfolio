@@ -16,8 +16,8 @@ const fail = (error: string, status: number, detail?: string) =>
   NextResponse.json({ ok: false, error, ...(detail ? { detail } : {}) }, { status });
 
 export async function POST(req: Request) {
-  const url = process.env.GOOGLE_SCRIPT_URL;
-  const secret = process.env.GOOGLE_SCRIPT_SECRET;
+  const url = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
+  const secret = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_SECRET;
   if (!url || !secret) {
     console.error("[contact] GOOGLE_SCRIPT_URL or GOOGLE_SCRIPT_SECRET is not set");
     return fail("not_configured", 500);
